@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WA Blaster - Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050908;color:#e8f1ed;font-family:Inter,Arial,sans-serif;font-size:13px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}.sidebar{width:220px;background:#060b09;border-right:1px solid #13221c;padding:16px 10px;flex-shrink:0;overflow-y:auto}
+.logo{font-size:13px;font-weight:800;letter-spacing:2px;padding:5px 8px 20px}
+.workspace{display:flex;gap:10px;align-items:center;padding:11px 9px;border:1px solid #14261d;border-radius:7px;background:#09120e;margin-bottom:25px}
+.avatar{width:28px;height:28px;border-radius:6px;background:#13c85d;display:grid;place-items:center;color:#031008;font-weight:800;font-size:12px}
+.workspace b{display:block;font-size:11px}.workspace small{color:#7017a;font-size:9px}
+.section{color:#506159;font-size:8px;letter-spacing:1.5px;margin:17px 8px 7px}
+.nav{display:flex;flex-direction:column;gap:3px}.nav button{border:0;background:transparent;color:#75847d;text-align:left;padding:10px 9px;border-radius:6px;font-size:11px;display:flex;gap:9px;align-items:center;width:100%}.nav button:hover{background:#0b1711;color:#d4dfda}.nav button.active{background:#0d281b;color:#42ed7d;font-weight:700}.ico{width:15px;text-align:center}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.top{height:62px;border-bottom:1px solid #102019;display:flex;align-items:center;justify-content:space-between;padding:0 22px;flex-shrink:0}.crumb{color:#64736d;font-size:10px}.crumb b{color:#dbe5e1}.profile{display:flex;gap:9px;align-items:center}.profile div:first-child{text-align:right}.profile b{display:block;font-size:11px}.profile small{font-size:9px;color:#64736d}
+.page{padding:25px;flex:1;overflow-y:auto}.pagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.pagehead h1{margin:0;font-size:23px}.pagehead p{margin:5px 0 0;color:#687870;font-size:10px}
+.primary{background:#3bef7b;border:0;color:#031008;font-weight:800;padding:8px 14px;border-radius:5px;font-size:10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.card{background:#08100d;border:1px solid #13251d;border-radius:6px;padding:15px;min-height:83px}.card small{color:#687970;font-size:9px}.card strong{display:block;font-size:21px;margin-top:7px}
+.panel{background:#080f0c;border:1px solid #13251d;border-radius:6px;padding:16px;margin-bottom:14px}.panel h3{font-size:12px;margin:0 0 13px}
+.table{width:100%;border-collapse:collapse}.table th{text-align:left;color:#63736b;font-size:9px;font-weight:600;padding:10px;border-bottom:1px solid #14231d}.table td{padding:12px 10px;border-bottom:1px solid #0e1c16;font-size:10px;color:#b9c6c0}.table tr:hover{background:#09150f}
+.badge{font-size:8px;padding:4px 6px;border-radius:4px;background:#063c1b;color:#40ef7b}.badge.gray{background:#17201c;color:#70078}.badge.admin{background:#f5b56b;color:#031008}
+.empty{padding:35px;text-align:center;color:#66766f;font-size:11px}
+.toast{position:fixed;right:20px;bottom:20px;background:#0d1b14;border:1px solid #244432;padding:11px 14px;border-radius:6px;font-size:10px;opacity:0;transform:translateY(10px);transition:.2s;z-index:999}.toast.show{opacity:1;transform:none}
+.chart{height:150px;display:flex;align-items:flex-end;gap:6px;padding:10px 0}
+.chart-bar{flex:1;background:#1a3227;border-radius:3px 3px 0 0;position:relative;min-height:4px;transition:height 0.5s}
+.chart-bar .val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:8px;color:#9baaa3}
+.chart-label{display:flex;justify-content:space-around;font-size:8px;color:#506159;margin-top:4px}
+.chart-bar.success{background:#3bef7b}
+.chart-bar.failed{background:#d45a5a}
+.chart-bar.blocked{background:#f5b56b}
+.user-pending{background:#1f1a0e;border:1px solid #5c3a22;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.user-pending span{font-size:11px;color:#f5b56b}
+@media(max-width:800px){.sidebar{width:175px}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.sidebar{display:none}.page{padding:15px}.cards{grid-template-columns:1fr 1fr}.top{padding:0 15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">WA TERMINAL</div>
+  <div class="workspace"><div class="avatar">A</div><div><b id="adminName">Admin Workspace</b><small id="adminStatus">Online</small></div></div>
+  <div class="section">MAIN</div>
+  <div class="nav">
+    <button data-page="overview" class="active"><span class="ico">◉</span>Overview</button>
+    <button data-page="users"><span class="ico">◎</span>Users</button>
+  </div>
+  <div class="section">SYSTEM</div>
+  <div class="nav">
+    <button data-page="settings"><span class="ico">⚙</span>Settings</button>
+    <button id="logoutBtn" style="color:#d45a5a;border-top:1px solid #1a3227;margin-top:10px;padding-top:10px"><span class="ico">⏻</span>Logout</button>
+  </div>
+</aside>
+
+<main class="main">
+<header class="top">
+  <div class="crumb">Dashboard &nbsp;›&nbsp; <b id="crumb">Overview</b></div>
+  <div class="profile">
+    <div><b id="headerName">Admin</b><small id="headerRole">Administrator</small></div>
+    <div class="avatar">A</div>
+  </div>
+</header>
+<div id="app"></div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Cek session, kalo bukan admin redirect ke login
+const session = JSON.parse(localStorage.getItem("wa_session")||'{"role":"user"}');
+if(session.role !== "admin"){
+  window.location.href = "login.html";
+}
+
+const app=document.getElementById("app"), crumb=document.getElementById("crumb"), toast=document.getElementById("toast");
+
+document.getElementById("adminName").textContent = session.username + "'s Workspace";
+document.getElementById("headerName").textContent = session.username;
+document.getElementById("headerRole").textContent = "Administrator";
+
+function notify(x){toast.textContent=x;toast.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>toast.classList.remove("show"),2200)}
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+
+function getUsers(){
+  return JSON.parse(localStorage.getItem("wa_users")||'[]');
+}
+
+function getStats(){
+  return JSON.parse(localStorage.getItem("wa_broadcast_stats")||'{"total":0,"sent":0,"failed":0,"blocked":0,"logs":[],"history":[]}');
+}
+
+function saveStats(stats){
+  localStorage.setItem("wa_broadcast_stats", JSON.stringify(stats));
+}
+
+function saveUsers(users){
+  localStorage.setItem("wa_users", JSON.stringify(users));
+}
+
+function layout(title,sub,body){return `<section class="page"><div class="pagehead"><div><h1>${title}</h1><p>${sub}</p></div></div>${body}</section>`}
+
+function overview(){
+  const stats = getStats();
+  const users = getUsers();
+  const total = stats.total || 0;
+  const sent = stats.sent || 0;
+  const failed = stats.failed || 0;
+  const blocked = stats.blocked || 0;
+  const totalUsers = users.filter(u=>u.status !== "admin").length || 0;
+  const pending = users.filter(u=>u.status==="pending").length || 0;
+  const successRate = total > 0 ? Math.round((sent / total) * 100) : 0;
+
+  const history = stats.history || [];
+  const chartData = history.slice(-10);
+  const maxVal = Math.max(...chartData.map(d=>d.total), 1);
+
+  return layout("Overview","Ringkasan workspace dan aktivitas.",
+  `<div class="cards">
+    <div class="card"><small>Total Users</small><strong>${totalUsers}</strong></div>
+    <div class="card"><small>Pesan Terkirim</small><strong>${sent}</strong></div>
+    <div class="card"><small>Gagal</small><strong>${failed}</strong></div>
+    <div class="card"><small>Blocked</small><strong>${blocked}</strong></div>
+  </div>
+  <div class="panel">
+    <h3>Grafik Trending</h3>
+    <div class="chart">
+      ${chartData.length > 0 ? chartData.map(d => {
+        const h = Math.max((d.total / maxVal) * 130, 4);
+        let color = 'success';
+        if(d.failed > d.sent && d.failed > d.blocked) color = 'failed';
+        else if(d.blocked > d.sent && d.blocked > d.failed) color = 'blocked';
+        return `<div class="chart-bar ${color}" style="height:${h}px"><span class="val">${d.total}</span></div>`;
+      }).join('') : '<div class="empty" style="width:100%;padding:20px">Belum ada data broadcast</div>'}
+    </div>
+    <div class="chart-label">
+      ${chartData.length > 0 ? chartData.map((d,i) => `<span>#${i+1}</span>`).join('') : ''}
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Success Rate</h3>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:#687870;margin-bottom:4px">
+      <span>${sent} sukses dari ${total} total</span>
+      <span><strong style="color:#3bef7b">${successRate}%</strong></span>
+    </div>
+    <div style="height:7px;background:#101b16;border-radius:10px;overflow:hidden">
+      <i style="display:block;height:100%;width:${successRate}%;background:#32e875;transition:width 0.5s"></i>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Recent Activity</h3>
+    ${stats.logs && stats.logs.length ? stats.logs.slice(0,10).map(l => 
+      `<div style="padding:5px 0;border-bottom:1px solid #0e1c16;font-size:10px;color:#9baaa3">${l}</div>`
+    ).join('') : '<div class="empty">Belum ada aktivitas broadcast</div>'}
+  </div>
+  <div class="panel">
+    <h3>ACC User</h3>
+    <div style="font-size:10px;color:#687870;margin-bottom:8px">User yang login akan muncul di sini, admin harus ACC dulu</div>
+    ${pending > 0 ? 
+      `<div class="user-pending"><span>${pending} user menunggu ACC</span><button class="primary" onclick="render('users')">Kelola</button></div>` :
+      '<div class="empty">Tidak ada user pending</div>'
+    }
+  </div>`);
+}
+
+function usersPage(){
+  const users = getUsers();
+  const pending = users.filter(u=>u.status==="pending");
+  const approved = users.filter(u=>u.status==="approved");
+  const admin = users.filter(u=>u.status==="admin");
+  
+  return layout("Users","Kelola user & ACC Admin.",
+  `<div class="cards">
+    <div class="card"><small>Total User</small><strong>${users.length}</strong></div>
+    <div class="card"><small>Approved</small><strong>${approved.length}</strong></div>
+    <div class="card"><small>Pending</small><strong>${pending.length}</strong></div>
+    <div class="card"><small>Admin</small><strong>${admin.length}</strong></div>
+  </div>
+  <div class="panel">
+    <h3>Daftar User</h3>
+    <table class="table"><thead><tr><th>NAMA</th><th>PASSWORD</th><th>JOINED</th><th>STATUS</th><th>ACTION</th></tr></thead>
+    <tbody>${users.map(u => `<tr>
+      <td><b>${esc(u.name)}</b></td>
+      <td style="font-size:9px;color:#64736b">${u.password}</td>
+      <td>${u.joined}</td>
+      <td><span class="badge ${u.status==='pending'?'gray':''} ${u.status==='admin'?'admin':''}">${u.status.toUpperCase()}</span></td>
+      <td>${u.status==='pending' ? `<button class="primary" onclick="approveUser(${u.id})" style="font-size:9px;padding:4px 8px">ACC Admin</button>` : '<span style="color:#3bef7b;font-size:9px">Approved</span>'}</td>
+    </tr>`).join('')}</tbody></table>
+  </div>`);
+}
+
+function settings(){
+  const session = JSON.parse(localStorage.getItem("wa_session")||'{"username":"Admin"}');
+  return layout("Settings","Pengaturan workspace.",
+  `<div class="panel">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label style="color:#75857d;font-size:9px;display:block;margin-bottom:4px">WORKSPACE NAME</label><input value="${session.username}'s Workspace" style="width:100%;background:#060d0a;border:1px solid #172a20;border-radius:5px;padding:10px;color:#dce7e2;outline:0"></div>
+      <div class="field"><label style="color:#75857d;font-size:9px;display:block;margin-bottom:4px">TIMEZONE</label><select style="width:100%;background:#060d0a;border:1px solid #172a20;border-radius:5px;padding:10px;color:#dce7e2;outline:0"><option>Asia/Jakarta (GMT+7)</option></select></div>
+      <div class="field" style="grid-column:1/-1"><label style="color:#75857d;font-size:9px;display:block;margin-bottom:4px">NOTIFICATION EMAIL</label><input value="admin@example.com" style="width:100%;background:#060d0a;border:1px solid #172a20;border-radius:5px;padding:10px;color:#dce7e2;outline:0"></div>
+    </div>
+    <br><button class="primary" onclick="notify('Pengaturan disimpan')">Save Settings</button>
+  </div>`);
+}
+
+function approveUser(id){
+  let users = getUsers();
+  users = users.map(u => {
+    if(u.id === id) u.status = "approved";
+    return u;
+  });
+  saveUsers(users);
+  
+  const stats = getStats();
+  stats.logs = stats.logs || [];
+  stats.logs.unshift(`${new Date().toLocaleString()} - User ${users.find(u=>u.id===id).name} di-ACC oleh admin`);
+  saveStats(stats);
+  
+  notify("User berhasil di-ACC");
+  render("users");
+}
+function render(page){
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  const names = {overview:"Overview", users:"Users", settings:"Settings"};
+  crumb.textContent = names[page] || page;
+  const map = {overview, users:usersPage, settings};
+  app.innerHTML = map[page](); 
+  const users = getUsers();
+  const pending = users.filter(u=>u.status==="pending").length;
+  const userBtn = document.querySelector('.nav button[data-page="users"]');
+  if(userBtn && pending > 0){
+    userBtn.innerHTML = `<span class="ico">◎</span>Users <span style="margin-left:auto;background:#f5b56b;color:#031008;border-radius:999px;padding:0 6px;font-size:8px">${pending}</span>`;
+  } else if(userBtn) {
+    userBtn.innerHTML = `<span class="ico">◎</span>Users`;
+  }
+}
+document.getElementById("logoutBtn").addEventListener("click", function(){
+  localStorage.removeItem("wa_session");
+  notify("Logout berhasil");
+  setTimeout(()=>{window.location.href="login.html"},1000);
+});
+document.querySelectorAll(".nav button[data-page]").forEach(b => b.onclick = () => render(b.dataset.page));
+render("overview");
+setInterval(() => {
+  if(document.querySelector('.nav button.active[data-page="overview"]')){
+    render("overview");
+  }
+  const users = getUsers();
+  const pending = users.filter(u=>u.status==="pending").length;
+  const userBtn = document.querySelector('.nav button[data-page="users"]');
+  if(userBtn && pending > 0){
+    userBtn.innerHTML = `<span class="ico">◎</span>Users <span style="margin-left:auto;background:#f5b56b;color:#031008;border-radius:999px;padding:0 6px;font-size:8px">${pending}</span>`;
+  } else if(userBtn) {
+    userBtn.innerHTML = `<span class="ico">◎</span>Users`;
+  }
+}, 3000);
+</script>
+</body>
+</html>

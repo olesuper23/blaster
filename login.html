@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - WA website Blaster</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050908;color:#e8f1ed;font-family:Inter,Arial,sans-serif;font-size:13px;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.auth-card{background:#08100d;border:1px solid #13251d;border-radius:12px;padding:32px;width:100%;max-width:400px}
+.auth-card h1{font-size:24px;margin-bottom:6px;text-align:center}
+.auth-card p{color:#687870;font-size:12px;text-align:center;margin-bottom:20px}
+.auth-card .field{margin-bottom:14px}
+.auth-card .field label{color:#75857d;font-size:10px;display:block;margin-bottom:4px}
+.auth-card .field input{background:#060d0a;border:1px solid #172a20;border-radius:5px;padding:10px;width:100%;color:#dce7e2;outline:0}
+.auth-card .field input:focus{border-color:#3bef7b}
+.auth-card .field input::placeholder{color:#506159}
+.auth-card .btn{width:100%;background:#3bef7b;color:#031008;font-weight:800;border:none;padding:12px;border-radius:5px;font-size:13px;cursor:pointer}
+.auth-card .btn:hover{background:#2dd96a}
+.auth-card .captcha{display:flex;gap:8px;align-items:center;margin:12px 0}
+.auth-card .captcha input{flex:1;background:#060d0a;border:1px solid #172a20;border-radius:5px;padding:8px;color:#dce7e2;outline:0}
+.auth-card .captcha input:focus{border-color:#3bef7b}
+.auth-card .captcha input::placeholder{color:#506159}
+.auth-card .captcha span{background:#0d1b14;padding:6px 10px;border-radius:4px;font-family:monospace;font-size:18px;letter-spacing:3px;color:#3bef7b;font-weight:700}
+.auth-card .captcha button{background:transparent;border:1px solid #1a3227;border-radius:4px;padding:6px 10px;color:#9baaa3;cursor:pointer;font-size:16px}
+.auth-card .captcha button:hover{background:#0d1b14;color:#e8f1ed}
+.toast{position:fixed;right:20px;bottom:20px;background:#0d1b14;border:1px solid #244432;padding:11px 14px;border-radius:6px;font-size:10px;opacity:0;transform:translateY(10px);transition:.2s;z-index:999}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="auth-card">
+  <h1>Website Wa Blaster</h1>
+  <p>Masuk ke dashboard</p>
+  <div class="field">
+    <label>Nama</label>
+    <input id="username" placeholder="Masukkan nama Anda">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Masukkan password">
+  </div>
+  <div class="captcha">
+    <span id="captchaCode">A7B3F</span>
+    <input id="captchaInput" placeholder="Kode captcha">
+    <button id="refreshCaptcha">↻</button>
+  </div>
+  <button class="btn" id="loginBtn">Masuk</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const toast=document.getElementById("toast");
+function notify(x){toast.textContent=x;toast.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>toast.classList.remove("show"),2200)}
+
+function generateCaptcha(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+let captchaCode=generateCaptcha();
+document.getElementById("captchaCode").textContent=captchaCode;
+
+document.getElementById("refreshCaptcha").addEventListener("click",function(){
+  captchaCode=generateCaptcha();
+  document.getElementById("captchaCode").textContent=captchaCode;
+});
+const ADMIN = {id:0, name:"amdincrish", password:"aku123", status:"admin", joined:"28 Aug 2026"};
+let users = JSON.parse(localStorage.getItem("wa_users"));
+if(!users || users.length === 0){
+  users = [ADMIN];
+  localStorage.setItem("wa_users", JSON.stringify(users));
+} else {
+  const adminExists = users.find(u => u.name === "amdincrish");
+  if(!adminExists){
+    users.unshift(ADMIN);
+    localStorage.setItem("wa_users", JSON.stringify(users));
+  }
+}
+
+document.getElementById("loginBtn").addEventListener("click",function(){
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value;
+  const captcha=document.getElementById("captchaInput").value.trim().toUpperCase();
+
+  if(!username){notify("Nama wajib diisi");return}
+  if(!password){notify("Password wajib diisi");return}
+  if(!captcha){notify("Masukkan kode captcha");return}
+  if(captcha!==captchaCode){notify("Kode captcha salah");captchaCode=generateCaptcha();document.getElementById("captchaCode").textContent=captchaCode;document.getElementById("captchaInput").value="";return}
+
+  const user = users.find(u => u.name.toLowerCase() === username.toLowerCase() && u.password === password);
+  if(!user){notify("Nama atau password salah");return}
+  if(user.status === "admin"){
+    localStorage.setItem("wa_session",JSON.stringify({id:user.id, username:user.name, status:"admin", role:"admin"}));
+    notify("Login berhasil! Selamat datang Admin");
+    setTimeout(()=>{window.location.href="adminmenu.html"},1500);
+    return;
+  }
+  if(user.status !== "approved"){
+    notify("Akun belum di-ACC oleh admin");
+    return;
+  }
+
+  localStorage.setItem("wa_session",JSON.stringify({id:user.id, username:user.name, status:user.status, role:"user"}));
+  notify("Login berhasil! Selamat datang "+user.name);
+  setTimeout(()=>{window.location.href="userseklai.html"},1500);
+});
+</script>
+</body>
+</html>

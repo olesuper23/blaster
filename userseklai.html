@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WA Blaster - Kirim WA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050908;color:#e8f1ed;font-family:Inter,Arial,sans-serif;font-size:13px;display:flex;justify-content:center;padding:14px 12px 130px;min-height:100vh}
+.app{width:100%;max-width:600px}
+.toolbar{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;border:1px solid #172a20;background:#08100d;color:#9baaa3;font-weight:600;font-size:10px;padding:9px 4px;border-radius:6px;cursor:pointer;transition:.15s}
+.tab:hover{background:#0b1711;color:#d4dfda}
+.tab.on{background:#0d281b;color:#42ed7d;border-color:#3bef7b}
+.tab.danger{border-color:#4a2626;color:#d98a8a}
+.tab.danger:hover{background:#3a1a1a;border-color:#d45a5a;color:#fff}
+.card{background:#08100d;border:1px solid #13251d;border-radius:6px;padding:16px}
+h1{font-size:20px;font-weight:800;text-align:center;color:#e8f1ed}
+.sub{text-align:center;font-size:11px;color:#687870;margin-top:4px}
+.sub b{color:#3bef7b;font-weight:700}
+.ext{display:flex;align-items:center;gap:7px;margin-top:12px;padding:9px 11px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #172a20;background:#0a1710}
+.ext .dot{width:7px;height:7px;border-radius:99px;background:#506159;flex:none}
+.ext.ok{border-color:#1e5136;color:#3bef7b}.ext.ok .dot{background:#3bef7b}
+.ext.no{border-color:#5c3a22;color:#f5b56b}.ext.no .dot{background:#f5b56b}
+.field{margin-top:14px}
+label{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:700;color:#75857d;margin-bottom:4px}
+label .hint{font-weight:500;font-size:9px;color:#506159}
+textarea,input,select{width:100%;background:#060d0a;border:1px solid #172a20;border-radius:5px;color:#dce7e2;padding:10px 12px;font-family:inherit;font-size:13px;resize:vertical;outline:0}
+textarea:focus,input:focus,select:focus{border-color:#3bef7b}
+#daftar{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6}
+.chipbar{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.chip{background:transparent;border:1px dashed #2a3f35;color:#9baaa3;border-radius:999px;padding:3px 9px;font:600 9px/1.3 inherit;cursor:pointer;transition:.15s}
+.chip:hover{border-color:#3bef7b;color:#3bef7b}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.queue{margin-top:14px;border-top:1px solid #13251d;padding-top:12px}
+.queue-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.queue-head span{font-size:10px;font-weight:700;color:#75857d}
+.count{font-family:'JetBrains Mono',monospace;font-size:11px;color:#e8f1ed}
+.bar{height:4px;background:#101b16;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#3bef7b;transition:width .3s}
+.list{margin-top:8px;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.item{display:flex;align-items:center;gap:8px;background:#0d1812;border-left:3px solid #2a3f35;border-radius:4px;padding:6px 10px;font-size:11px}
+.item .no{font-family:'JetBrains Mono',monospace;font-size:10px;color:#64736b}
+.item .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .st{font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64736b}
+.item.aktif{border-left-color:#f5b56b;background:#1f1a0e}.item.aktif .st{color:#f5b56b}
+.item.kirim{border-left-color:#3bef7b}.item.kirim .st{color:#3bef7b}
+.item.gagal{border-left-color:#d45a5a;opacity:.65}.item.gagal .st{color:#d45a5a}
+.kosong{color:#66766f;font-size:11px;text-align:center;padding:12px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(to top,#050908 70%,transparent);display:flex;justify-content:center;z-index:10}
+.dock-in{width:100%;max-width:600px;display:flex;flex-direction:column;gap:6px}
+.next{background:#0a1710;border:1px solid #1a3227;border-radius:6px;padding:7px 12px;font-size:10px;color:#75847d;text-align:center}
+.next b{color:#e8f1ed}
+.mini{display:flex;gap:6px}
+.btn{border:1px solid #172a20;border-radius:6px;font-weight:700;padding:8px 12px;font-size:11px;background:#08110d;color:#9baaa3;transition:.15s;cursor:pointer}
+.btn:hover{background:#0f1e16;color:#e8f1ed}
+.btn.ghost{flex:1}
+.btn.warn{background:#2a1a10;border-color:#5c3a22;color:#f5b56b}
+.btn.warn:hover{background:#3a2418}
+.btn.go{width:100%;background:linear-gradient(180deg,#3bef7b,#1ea85a);color:#031008;border-color:#3bef7b;font-size:14px;padding:13px;font-weight:800;box-shadow:0 4px 20px -6px #3bef7b66}
+.btn.go:disabled{filter:grayscale(.7);opacity:.5;box-shadow:none;cursor:not-allowed}
+.btn.go small{display:block;font-size:9px;font-weight:600;opacity:.8}
+.panel{display:none;margin-top:10px}.panel.on{display:block}
+.tpl{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #13251d;font-size:12px}
+.tpl p{flex:1;color:#687870;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl button{background:none;border:1px solid #172a20;color:#9baaa3;border-radius:4px;padding:3px 8px;font:600 10px inherit;cursor:pointer}
+.tpl button:hover{border-color:#3bef7b;color:#3bef7b}
+.note{font-size:10px;color:#506159;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="toolbar">
+    <button class="tab on" data-tab="kirim">Kirim</button>
+    <button class="tab" data-tab="template">Template</button>
+    <button class="tab" data-tab="riwayat">Riwayat</button>
+    <button class="tab danger" id="btnReset">Reset</button>
+  </div>
+
+  <div class="panel on" id="tab-kirim">
+    <div class="card">
+      <h1>Kirim WA Cepat</h1>
+      <p class="sub">Status: <b id="stat">siap</b> &middot; terkirim <span id="ter">0</span> dari <span id="tot">0</span></p>
+
+      <div class="ext" id="extBox"><span class="dot"></span><span id="extTxt">Mencari ekstensi...</span></div>
+
+      <div class="field">
+        <label>Pesan <span class="hint" id="charc">0 karakter</span></label>
+        <textarea id="pesan" rows="4">Halo {nama}, ini pesan broadcast</textarea>
+        <div class="chipbar">
+          <button class="chip" data-ins="{nama}">+ {nama}</button>
+          <button class="chip" data-ins="{nomor}">+ {nomor}</button>
+          <button class="chip" id="simpanTpl">Simpan template</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Daftar nomor <span class="hint">format: nomor,nama satu per baris</span></label>
+        <textarea id="daftar" rows="5" placeholder="08123456789,Budi&#10;6285712345678,Sari&#10;08123456780,Joko"></textarea>
+        <div class="chipbar"><span class="chip" id="valid" style="cursor:default">0 nomor terbaca</span></div>
+      </div>
+
+      <div class="field">
+        <label>Mode kirim</label>
+        <select id="mode">
+          <option value="auto">Otomatis (PC)</option>
+          <option value="manual">Manual (HP)</option>
+        </select>
+      </div>
+
+      <div class="field row" id="rowJeda">
+        <div>
+          <label>Jeda min <span class="hint">detik</span></label>
+          <input type="number" id="dmin" value="5" min="2">
+        </div>
+        <div>
+          <label>Jeda maks <span class="hint">detik</span></label>
+          <input type="number" id="dmax" value="12" min="3">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Buka lewat</label>
+        <select id="via">
+          <option value="auto">Otomatis</option>
+          <option value="app">Aplikasi</option>
+          <option value="web">WhatsApp Web</option>
+        </select>
+      </div>
+
+      <div class="queue">
+        <div class="queue-head"><span>Antrian</span><span class="count" id="cnt">0 / 0</span></div>
+        <div class="bar"><i id="prog"></i></div>
+        <div class="list" id="list"><p class="kosong">Belum ada nomor. Isi daftar di atas.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-template">
+    <div class="card">
+      <h1 style="font-size:18px">Template pesan</h1>
+      <div id="tplList"></div>
+      <p class="note">Template hilang saat halaman ditutup.</p>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-riwayat">
+    <div class="card">
+      <h1 style="font-size:18px">Riwayat sesi ini</h1>
+      <div id="logList"><p class="kosong">Belum ada aktivitas.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="next" id="nextBox">Berikutnya: <b>&mdash;</b></div>
+    <div class="mini" id="miniBar" style="display:none">
+      <button class="btn ghost" id="btnLewat">Lewati</button>
+      <button class="btn warn" id="btnJeda">Jeda</button>
+    </div>
+    <button class="btn go" id="btnMulai">MULAI KIRIM<small id="goSub">memeriksa ekstensi...</small></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var antrian = [], jalan = false, ekstensi = false, manualIdx = -1, win = null;
+  var templates = ["Halo {nama}, terima kasih sudah order"], log = [];
+  var broadcastStats = {total:0, sent:0, failed:0, blocked:0, logs:[], history:[]};
+  function $(id){ return document.getElementById(id); }
+  function loadStats(){
+    const saved = localStorage.getItem("wa_broadcast_stats");
+    if(saved){
+      try {
+        const parsed = JSON.parse(saved);
+        broadcastStats = parsed;
+      } catch(e){}
+    }
+  }
+  loadStats();
+
+  function saveStats(){
+    localStorage.setItem("wa_broadcast_stats", JSON.stringify(broadcastStats));
+  }
+
+  function kirimEkstensi(o){ o.source = "WABLAST"; window.postMessage(o, "*"); }
+
+  window.addEventListener("message", function(e){
+    if (e.source !== window) return;
+    var d = e.data;
+    if (!d || d.source !== "WABLAST_EXT") return;
+
+    if (d.type === "READY" && !ekstensi){ ekstensi = true; tandaEkstensi(); }
+    if (d.type === "DIMULAI"){ catat("Ekstensi mengambil alih " + d.total + " nomor."); }
+    if (d.type === "STATUS"){ setStatus(d.nomor, d.status); }
+    if (d.type === "DONE"){ selesai("selesai"); }
+    if (d.type === "DIJEDA"){ $("stat").textContent = "dijeda"; }
+    if (d.type === "BERHENTI"){
+      selesai("berhenti");
+      catat("Berhenti: " + d.alasan + ".");
+      alert(d.alasan === "belum login"
+        ? "WhatsApp Web belum login. Scan QR dulu di tab WhatsApp Web, lalu tekan MULAI KIRIM lagi."
+        : "Pengiriman berhenti: " + d.alasan);
+    }
+  });
+
+  kirimEkstensi({ type:"PING" });
+  setTimeout(tandaEkstensi, 1500);
+
+  function tandaEkstensi(){
+    var b = $("extBox"), manual = $("mode").value === "manual";
+
+    if (manual){
+      b.className = "ext no";
+      $("extTxt").textContent = "Mode manual - satu tap satu nomor";
+      return;
+    }
+    if (ekstensi){
+      b.className = "ext ok";
+      $("extTxt").textContent = "Ekstensi aktif - kirim otomatis";
+      $("goSub").textContent = "chat dibuka dan dikirim otomatis";
+    } else {
+      b.className = "ext no";
+      $("extTxt").textContent = "Ekstensi tidak terdeteksi - pilih mode manual";
+      $("goSub").textContent = "atau pasang ekstensi di Chrome PC";
+    }
+  }
+
+  document.querySelectorAll(".tab[data-tab]").forEach(function(t){
+    t.addEventListener("click", function(){
+      document.querySelectorAll(".tab[data-tab]").forEach(function(x){ x.classList.remove("on"); });
+      document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("on"); });
+      t.classList.add("on"); $("tab-"+t.dataset.tab).classList.add("on");
+    });
+  });
+
+  function normalkan(raw){
+    var n = String(raw).replace(/[^0-9+]/g,"").replace(/\+/g,"");
+    if (String(raw).trim().indexOf("0") === 0) n = "62" + n.slice(1);
+    else if (n.indexOf("8") === 0) n = "62" + n;
+    if (n.length < 9 || n.length > 15) return null;
+    return n;
+  }
+
+  function baca(){
+    var lama = {};
+    antrian.forEach(function(a){ lama[a.nomor] = a.status; });
+    var hasil = [];
+    $("daftar").value.split("\n").forEach(function(b){
+      if (!b.trim()) return;
+      var p = b.split(","), nomor = normalkan(p[0]);
+      if (!nomor) return;
+      hasil.push({ nomor:nomor, nama:(p[1]||"").trim()||"Kak", status:lama[nomor]||"menunggu" });
+    });
+    antrian = hasil;
+    $("valid").textContent = antrian.length + " nomor terbaca";
+    gambar();
+  }
+
+  function setStatus(nomor, status){
+    for (var i=0;i<antrian.length;i++){
+      if (antrian[i].nomor === nomor){ antrian[i].status = status; break; }
+    }
+    if (status !== "membuka") {
+      catat(nomor + " - " + status);
+      // Update stats
+      if(status === "terkirim") broadcastStats.sent++;
+      else if(status === "gagal") broadcastStats.failed++;
+      else if(status === "blocked") broadcastStats.blocked++;
+      broadcastStats.total++;
+      saveStats();
+    }
+    gambar();
+  }
+
+  function kelas(s){
+    if (s === "terkirim") return "kirim";
+    if (s === "membuka") return "aktif";
+    if (s === "menunggu") return "";
+    return "gagal";
+  }
+
+  function gambar(){
+    var box = $("list");
+    if (!antrian.length){
+      box.innerHTML = '<p class="kosong">Belum ada nomor. Isi daftar di atas.</p>';
+    } else {
+      box.innerHTML = "";
+      antrian.forEach(function(a){
+        var d = document.createElement("div");
+        d.className = "item " + kelas(a.status);
+        d.innerHTML = '<span class="no">'+a.nomor+'</span><span class="nm">'+esc(a.nama)+
+                      '</span><span class="st">'+a.status+'</span>';
+        box.appendChild(d);
+      });
+    }
+    var beres = antrian.filter(function(a){ return a.status!=="menunggu" && a.status!=="membuka"; }).length;
+    var sukses = antrian.filter(function(a){ return a.status==="terkirim"; }).length;
+    $("cnt").textContent = beres + " / " + antrian.length;
+    $("tot").textContent = antrian.length;
+    $("ter").textContent = sukses;
+    $("prog").style.width = antrian.length ? (beres/antrian.length*100)+"%" : "0";
+    $("btnMulai").disabled = antrian.length === 0;
+    if (typeof sisaBerikutnya === "function") sisaBerikutnya();
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  function catat(t){
+    log.unshift(new Date().toLocaleTimeString("id-ID") + " - " + t);
+    broadcastStats.logs.unshift(new Date().toLocaleString() + " - " + t);
+    if(broadcastStats.logs.length > 100) broadcastStats.logs.pop();
+    saveStats();
+    $("logList").innerHTML = log.slice(0,80).map(function(l){
+      return '<div class="tpl"><p>'+esc(l)+'</p></div>'; }).join("");
+  }
+
+  function teksUntuk(a){
+    return $("pesan").value.replace(/\{nama\}/gi,a.nama).replace(/\{nomor\}/gi,a.nomor);
+  }
+
+  function selesai(kata){
+    jalan = false; manualIdx = -1;
+    $("miniBar").style.display = "none";
+    $("stat").textContent = kata;
+    $("btnMulai").firstChild.nodeValue = "MULAI KIRIM";
+    if(broadcastStats.total > 0){
+      broadcastStats.history.push({
+        total: broadcastStats.total,
+        sent: broadcastStats.sent,
+        failed: broadcastStats.failed,
+        blocked: broadcastStats.blocked,
+        time: new Date().toISOString()
+      });
+      if(broadcastStats.history.length > 20) broadcastStats.history.shift();
+      saveStats();
+    }
+    tandaEkstensi();
+    gambar();
+  }
+
+  var HP = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  function modeAuto(){ return $("mode").value === "auto" && ekstensi; }
+
+  function pakaiApp(){
+    var v = $("via").value;
+    return v === "app" || (v === "auto" && HP);
+  }
+
+  function terapkanMode(){
+    var manual = $("mode").value === "manual";
+    $("rowJeda").style.display = manual ? "none" : "flex";
+    if (manual){
+      $("miniBar").style.display = jalan ? "flex" : "none";
+      $("btnJeda").style.display = "none";
+    } else {
+      $("btnJeda").style.display = "";
+    }
+    tandaEkstensi();
+    sisaBerikutnya();
+  }
+
+  function targetBerikutnya(){
+    for (var i = 0; i < antrian.length; i++)
+      if (antrian[i].status === "menunggu") return antrian[i];
+    return null;
+  }
+
+  function manualBerikutnya(){
+    var i = manualIdx + 1;
+    while (i < antrian.length && antrian[i].status !== "menunggu") i++;
+    if (i >= antrian.length){ selesai("selesai"); return; }
+    manualIdx = i;
+    var a = antrian[i], teks = encodeURIComponent(teksUntuk(a));
+
+    if (pakaiApp()){
+      location.href = "whatsapp://send?phone=" + a.nomor + "&text=" + teks;
+    } else {
+      win = window.open("https://web.whatsapp.com/send?phone="+a.nomor+"&text="+teks, "wa_kirim");
+    }
+
+    a.status = "terkirim";
+    broadcastStats.sent++;
+    broadcastStats.total++;
+    saveStats();
+    catat("Dibuka: " + a.nama + " (" + a.nomor + ")");
+    gambar();
+    sisaBerikutnya();
+  }
+
+  function sisaBerikutnya(){
+    var t = targetBerikutnya();
+    var sisa = antrian.filter(function(a){ return a.status === "menunggu"; }).length;
+
+    $("nextBox").innerHTML = t
+      ? "Berikutnya: <b>" + esc(t.nama) + "</b> - " + t.nomor
+      : "Berikutnya: <b>---</b>";
+
+    if (modeAuto()) return;
+
+    if (!jalan){
+      $("btnMulai").firstChild.nodeValue = "MULAI KIRIM";
+    } else {
+      $("btnMulai").firstChild.nodeValue = sisa ? "KIRIM BERIKUTNYA" : "SELESAI";
+    }
+    $("goSub").textContent = sisa
+      ? ("sisa " + sisa + " nomor - tekan sekali per nomor")
+      : "semua nomor sudah dibuka";
+  }
+
+  $("btnMulai").addEventListener("click", function(){
+    baca();
+    if (!antrian.length) return;
+
+    // Reset stats untuk broadcast baru
+    broadcastStats.total = 0;
+    broadcastStats.sent = 0;
+    broadcastStats.failed = 0;
+    broadcastStats.blocked = 0;
+    saveStats();
+
+    if (modeAuto()){
+      if (jalan) return;
+      jalan = true;
+      $("miniBar").style.display = "flex";
+      $("btnJeda").textContent = "Jeda";
+      $("stat").textContent = "berjalan";
+      $("btnMulai").firstChild.nodeValue = "SEDANG BERJALAN";
+      $("goSub").textContent = "jangan tutup tab WhatsApp Web";
+      kirimEkstensi({
+        type:"START",
+        gapMin: Math.max(2, parseInt($("dmin").value,10)||5),
+        gapMax: Math.max(3, parseInt($("dmax").value,10)||12),
+        items: antrian.filter(function(a){ return a.status==="menunggu"; })
+                      .map(function(a){ return {nomor:a.nomor,nama:a.nama,teks:teksUntuk(a)}; })
+      });
+    } else {
+      if (!jalan){ jalan = true; $("miniBar").style.display="flex"; $("btnJeda").style.display="none"; }
+      manualBerikutnya();
+    }
+  });
+
+  $("btnJeda").addEventListener("click", function(){
+    if (!ekstensi) return;
+    if ($("btnJeda").textContent === "Jeda"){
+      kirimEkstensi({type:"JEDA"}); $("btnJeda").textContent = "Lanjutkan";
+    } else {
+      kirimEkstensi({type:"LANJUTKAN"}); $("btnJeda").textContent = "Jeda"; $("stat").textContent = "berjalan";
+    }
+  });
+
+  $("btnLewat").addEventListener("click", function(){
+    if (ekstensi){ kirimEkstensi({type:"LEWATI"}); return; }
+    if (manualIdx >= 0){ antrian[manualIdx].status = "dilewati"; gambar(); }
+    manualBerikutnya();
+  });
+
+  $("btnReset").addEventListener("click", function(){
+    kirimEkstensi({type:"STOP"});
+    antrian.forEach(function(a){ a.status = "menunggu"; });
+    $("btnJeda").style.display = "";
+    selesai("siap");
+    catat("Antrian direset.");
+  });
+
+  document.querySelectorAll(".chip[data-ins]").forEach(function(c){
+    c.addEventListener("click", function(){
+      var t = $("pesan"), p = t.selectionStart;
+      t.value = t.value.slice(0,p) + c.dataset.ins + t.value.slice(t.selectionEnd);
+      t.focus(); t.selectionStart = t.selectionEnd = p + c.dataset.ins.length; huruf();
+    });
+  });
+
+  $("simpanTpl").addEventListener("click", function(){
+    var v = $("pesan").value.trim();
+    if (!v || templates.indexOf(v) > -1) return;
+    templates.push(v); gambarTpl(); catat("Template disimpan.");
+  });
+
+  function gambarTpl(){
+    $("tplList").innerHTML = templates.map(function(t,i){
+      return '<div class="tpl"><p>'+esc(t)+'</p><button data-t="'+i+'">Pakai</button></div>'; }).join("");
+    $("tplList").querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        $("pesan").value = templates[b.dataset.t]; huruf();
+        document.querySelector('.tab[data-tab="kirim"]').click();
+      });
+    });
+  }
+
+  function huruf(){ $("charc").textContent = $("pesan").value.length + " karakter"; }
+  $("pesan").addEventListener("input", huruf);
+  $("daftar").addEventListener("input", baca);
+  $("mode").addEventListener("change", terapkanMode);
+  $("via").addEventListener("change", sisaBerikutnya);
+
+  $("mode").value = HP ? "manual" : "auto";
+  gambarTpl(); huruf(); baca(); terapkanMode();
+})();
+</script>
+</body>
+</html>
